@@ -275,6 +275,36 @@ var tel=el("inIceTel").value.replace(/\s+/g,"");
 br("vib",60);
 br("open","sms:"+tel+"?body="+encodeURIComponent(msg));
 }
+function saveGpsCache(){
+if(LAT===null||LON===null)return;
+try{localStorage.setItem("marsos_gps",JSON.stringify({lat:LAT,lon:LON,acc:ACC,alt:ALT}));}catch(e){}
+}
+function loadGpsCache(){
+try{
+var raw=localStorage.getItem("marsos_gps");
+if(!raw)return;
+var d=JSON.parse(raw);
+if(typeof d.lat==="number"&&typeof d.lon==="number"){
+LAT=d.lat;LON=d.lon;ACC=d.acc;ALT=d.alt;
+}
+}catch(e){}
+}
+function readNativeGps(){
+var raw=br("gps");
+if(!raw||typeof raw!=="string")return;
+var p=raw.split(",");
+if(p.length>=2){
+var la=parseFloat(p[0]);
+var lo=parseFloat(p[1]);
+if(!isNaN(la)&&!isNaN(lo)){
+LAT=la;LON=lo;
+if(p[2]&&!isNaN(parseFloat(p[2])))ACC=parseFloat(p[2]);
+if(p[3]&&!isNaN(parseFloat(p[3])))ALT=parseFloat(p[3]);
+saveGpsCache();
+updateGpsUi();
+}
+}
+}
 function updateGpsUi(){
 var t=I18N[LANG];
 if(LAT!==null&&LON!==null){
@@ -291,14 +321,16 @@ el("compAlt").textContent=altStr;
 }
 function refreshGps(){
 br("vib",30);
+readNativeGps();
 if(!navigator.geolocation)return;
 navigator.geolocation.getCurrentPosition(function(p){
 LAT=p.coords.latitude;
 LON=p.coords.longitude;
 ACC=p.coords.accuracy;
 ALT=p.coords.altitude;
+saveGpsCache();
 updateGpsUi();
-},function(){},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+},function(){readNativeGps();},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
 }
 function copyGps(){
 var txt=LAT!==null?(LAT.toFixed(6)+", "+LON.toFixed(6)):"0.00000, 0.00000";
@@ -423,6 +455,7 @@ if(b!==null)el("batTxt").textContent=b+"%";
 }
 window.onload=function(){
 loadMed();
+loadGpsCache();
 var sl=localStorage.getItem("marsos_lang")||"tr";
 setLang(sl);
 calibCompass();
@@ -430,13 +463,12 @@ requestAnimationFrame(animCompass);
 refreshGps();
 updateBat();
 setInterval(updateBat,15000);
+setInterval(readNativeGps,8000);
 if(navigator.geolocation){
 navigator.geolocation.watchPosition(function(p){
 LAT=p.coords.latitude;
 LON=p.coords.longitude;
 ACC=p.coords.accuracy;
 ALT=p.coords.altitude;
+saveGpsCache();
 updateGpsUi();
-},function(){},{enableHighAccuracy:true,maximumAge:5000});
-}
-};
