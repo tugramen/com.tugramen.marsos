@@ -32,19 +32,30 @@ html,body{width:100%;height:100%;background:#000000;color:#f8fafc;overflow:hidde
 .smBtn.act{background:#2563eb;border-color:#60a5fa}
 .coordBox{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:12px;font-size:18px;font-weight:900;text-align:center;color:#38bdf8;letter-spacing:0.8px}
 .metaRow{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#94a3b8}
-.compCard{align-items:center}
-.degBox{font-size:30px;font-weight:900;color:#ffffff;letter-spacing:1px}
-#compDir{color:#ef4444}
-.dialWrap{position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center;margin:4px 0}
-.needleFix{position:absolute;top:0;width:4px;height:26px;background:#ef4444;border-radius:2px;z-index:5}
-.dial{position:relative;width:200px;height:200px;border-radius:50%;border:4px solid #334155;background:#020617;transition:transform 0.1s linear}
-.mk{position:absolute;font-size:16px;font-weight:900;color:#cbd5e1}
-.mk.n{top:8px;left:50%;transform:translateX(-50%);color:#ef4444}
-.mk.s{bottom:8px;left:50%;transform:translateX(-50%)}
-.mk.e{right:10px;top:50%;transform:translateY(-50%)}
-.mk.w{left:10px;top:50%;transform:translateY(-50%)}
-.targetMark{display:none;position:absolute;top:2px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#22c55e}
-.lockInfo{font-size:12px;font-weight:800;color:#38bdf8;text-align:center}
+.compCard{align-items:center;background:#000000;border-color:#1e293b}
+.ipWrap{position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center;margin:2px 0}
+.ipTopLine{position:absolute;top:0;left:50%;width:3px;height:28px;margin-left:-1.5px;background:#ffffff;border-radius:2px;z-index:10}
+.ipDial{position:relative;width:244px;height:244px;border-radius:50%;will-change:transform}
+.ipTicks{position:absolute;inset:0;border-radius:50%}
+.ipTick{position:absolute;top:12px;left:50%;width:1px;height:8px;margin-left:-0.5px;background:#475569;transform-origin:0.5px 110px}
+.ipTick.maj{width:2px;height:13px;margin-left:-1px;background:#f8fafc;transform-origin:1px 110px}
+.ipTick.n{background:#ef4444;width:2px;height:14px}
+.ipDegNum{position:absolute;top:27px;left:50%;width:30px;margin-left:-15px;text-align:center;font-size:10px;font-weight:700;color:#94a3b8;transform-origin:15px 95px}
+.ipCardLbl{position:absolute;top:43px;left:50%;width:28px;margin-left:-14px;text-align:center;font-size:17px;font-weight:900;color:#ffffff;transform-origin:14px 79px}
+.ipCardLbl.n{color:#ef4444}
+.ipNorthTri{position:absolute;top:2px;left:50%;margin-left:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid #ef4444}
+.ipBearingArc{display:none;position:absolute;top:4px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#f59e0b;transform-origin:5px 118px;box-shadow:0 0 8px #f59e0b}
+.ipCrossH{position:absolute;width:64px;height:1px;background:#334155;z-index:4}
+.ipCrossV{position:absolute;width:1px;height:64px;background:#334155;z-index:4}
+.ipLevelRing{position:absolute;width:44px;height:44px;border-radius:50%;border:1px solid #334155;z-index:4}
+.ipBubble{position:absolute;width:12px;height:12px;border-radius:50%;background:rgba(248,250,252,0.28);border:1px solid #94a3b8;z-index:5;transition:transform 0.08s linear}
+.ipBubble.flat{background:rgba(34,197,94,0.45);border-color:#22c55e}
+.ipReadout{display:flex;align-items:baseline;justify-content:center;gap:4px;line-height:1}
+.ipDeg{font-size:48px;font-weight:300;color:#ffffff;letter-spacing:-1px}
+.ipDegSym{font-size:28px;font-weight:300;color:#ffffff;margin-right:8px}
+.ipDir{font-size:36px;font-weight:500;color:#ffffff}
+.lockInfo{font-size:11px;font-weight:800;color:#f59e0b;text-align:center;letter-spacing:0.6px}
+.ipMeta{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#94a3b8}
 .medRow{display:flex;flex-direction:column;gap:4px}
 .mKey{font-size:11px;font-weight:800;color:#94a3b8}
 .inp{width:100%;background:#020617;color:#ffffff;border:1px solid #334155;border-radius:8px;padding:10px;font-size:13px;font-weight:700}
