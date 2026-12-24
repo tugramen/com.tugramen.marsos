@@ -2,103 +2,130 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MARSOS</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app">
+<div id="app">
 <header class="hdr">
 <div class="brand">
-<div class="logo">S</div>
-<div class="btxt">
-<div class="btitle">MARSOS</div>
-<div class="bsub" id="statusBar">SAAT 00:00 | PIL %100</div>
+<span class="dot" id="gpsDot"></span>
+<span class="ttl">MARSOS</span>
+<span class="bat" id="batTxt">100%</span>
 </div>
+<div class="langs">
+<button type="button" class="lbtn act" id="langTr" onclick="setLang('tr')">TR</button>
+<button type="button" class="lbtn" id="langEn" onclick="setLang('en')">EN</button>
+<button type="button" class="lbtn" id="langEs" onclick="setLang('es')">ES</button>
 </div>
-<div class="badge-live" id="sosBadge">HAZIR</div>
 </header>
-<main class="cnt">
-<section class="tab-view active" id="viewSignal">
-<div class="card hero-card">
-<div class="lbl-red">OTOMATIK KURTARMA SINYALI</div>
-<div class="sos-code">... --- ...</div>
-<button class="btn-sos" id="btnAutoSos">SOS BASLAT</button>
-<div class="row3">
-<label class="chk-pill"><input type="checkbox" id="chkSound" checked><span>SES</span></label>
-<label class="chk-pill"><input type="checkbox" id="chkVib" checked><span>TITRESIM</span></label>
-<label class="chk-pill"><input type="checkbox" id="chkFlash" checked><span>ISIK</span></label>
+<main class="main">
+<section class="tab act" id="tabSos">
+<div class="card hero">
+<div class="lbl" id="lblEmergTitle">ACIL DURUM MERKEZI</div>
+<button type="button" class="sosBtn" id="btnSos" onclick="toggleSiren()">
+<span class="sosBig">SOS</span>
+<span class="sosSub" id="lblSirenState">SIREN KAPALI - BAS</span>
+</button>
+<div class="row2">
+<button type="button" class="actBtn red" id="btnCall911" onclick="callEmergency()">ACIL DURUM HIZMETLERI ARA</button>
+<button type="button" class="actBtn amb" id="btnSmsGps" onclick="sendGpsSms()">GPS SMS GONDER</button>
 </div>
 </div>
 <div class="card">
-<div class="lbl-red">MANUEL DUDUK VE EKRAN CAKAR</div>
-<button class="btn-whistle" id="btnWhistle">BASILI TUT: KURTARMA DUDUGU</button>
-<div class="row2 mt10">
-<button class="btn-dark" id="btnWhiteFlash">BEYAZ FENER</button>
-<button class="btn-dark" id="btnRedFlash">KIRMIZI CAKAR</button>
+<div class="lbl" id="lblGpsTitle">CEVRIMDISI GPS KONUMU</div>
+<div class="coordBox" id="gpsCoords">0.00000, 0.00000</div>
+<div class="metaRow">
+<span id="gpsAcc">DOGRULUK: -- m</span>
+<span id="gpsAlt">RAKIM: -- m</span>
+</div>
+<div class="row2">
+<button type="button" class="smBtn" id="btnRefreshGps" onclick="refreshGps()">KONUM YENILE</button>
+<button type="button" class="smBtn" id="btnCopyGps" onclick="copyGps()">KOORDINAT KOPYALA</button>
 </div>
 </div>
 </section>
-<section class="tab-view" id="viewCard">
-<div class="card">
-<div class="lbl-red">ACIL DURUM KIMLIK KARTI (CEVRIMDISI)</div>
-<div class="fg">
-<label class="lbl-sub">AD SOYAD</label>
-<input type="text" class="inp" id="cName" placeholder="Adiniz Soyadiniz">
+<section class="tab" id="tabComp">
+<div class="card compCard">
+<div class="lbl" id="lblCompTitle">CEVRIMDISI PUSULA</div>
+<div class="degBox">
+<span id="compDeg">0</span><span> DEG </span><span id="compDir">N</span>
 </div>
+<div class="dialWrap">
+<div class="needleFix"></div>
+<div class="dial" id="compDial">
+<span class="mk n">N</span>
+<span class="mk e">E</span>
+<span class="mk s">S</span>
+<span class="mk w">W</span>
+<div class="targetMark" id="targetMark"></div>
+</div>
+</div>
+<div class="lockInfo" id="lockInfo">HEDEF YON: KILITLI DEGIL</div>
 <div class="row2">
-<div class="fg">
-<label class="lbl-sub">KAN GRUBU</label>
-<select class="inp" id="cBlood">
-<option value="A Rh+">A Rh+</option>
-<option value="A Rh-">A Rh-</option>
-<option value="B Rh+">B Rh+</option>
-<option value="B Rh-">B Rh-</option>
-<option value="AB Rh+">AB Rh+</option>
-<option value="AB Rh-">AB Rh-</option>
-<option value="0 Rh+">0 Rh+</option>
-<option value="0 Rh-">0 Rh-</option>
+<button type="button" class="smBtn" id="btnLockDir" onclick="toggleLockDir()">YONU KILITLE</button>
+<button type="button" class="smBtn" id="btnCalib" onclick="calibCompass()">SENSOR YENILE</button>
+</div>
+</div>
+</section>
+<section class="tab" id="tabMed">
+<div class="card">
+<div class="lbl" id="lblMedTitle">TIBBI KIMLIK VE ICE</div>
+<div class="medRow">
+<span class="mKey" id="lblBlood">KAN GRUBU</span>
+<select id="inBlood" class="inp" onchange="saveMed()">
+<option value="0 RH+">0 RH+</option>
+<option value="0 RH-">0 RH-</option>
+<option value="A RH+">A RH+</option>
+<option value="A RH-">A RH-</option>
+<option value="B RH+">B RH+</option>
+<option value="B RH-">B RH-</option>
+<option value="AB RH+">AB RH+</option>
+<option value="AB RH-">AB RH-</option>
 </select>
 </div>
-<div class="fg">
-<label class="lbl-sub">YAKIN TELEFON</label>
-<input type="tel" class="inp" id="cPhone" placeholder="05XX XXX XX XX">
+<div class="medRow">
+<span class="mKey" id="lblAllergy">ILAC ALERJISI</span>
+<input type="text" id="inAllergy" class="inp" value="Ilac alerjisi yok / No drug allergies / Sin alergias a medicamentos" oninput="saveMed()">
 </div>
+<div class="medRow">
+<span class="mKey" id="lblName">AD SOYAD</span>
+<input type="text" id="inName" class="inp" placeholder="AD SOYAD" oninput="saveMed()">
 </div>
-<div class="fg">
-<label class="lbl-sub">ALERJI / KRONIK HASTALIK / NOT</label>
-<textarea class="inp area" id="cNote" placeholder="Ilac alerjisi, kronik rahatsizlik veya adres notu..."></textarea>
+<div class="medRow">
+<span class="mKey" id="lblIceName">ACIL KISI (ICE)</span>
+<input type="text" id="inIceName" class="inp" placeholder="YAKIN ADI" oninput="saveMed()">
 </div>
-<button class="btn-red btn-full" id="btnSaveCard">KARTI KAYDET</button>
-<div class="row2 mt10">
-<button class="btn-dark" id="btnCallIce">YAKINI ARA</button>
-<button class="btn-dark" id="btnCopyCard">BILGIYI KOPYALA</button>
+<div class="medRow">
+<span class="mKey" id="lblIceTel">ICE TELEFON</span>
+<input type="tel" id="inIceTel" class="inp" placeholder="+905550000000" oninput="saveMed()">
 </div>
+<button type="button" class="actBtn grn full" id="btnCallIce" onclick="callIce()">ACIL KISIYI ARA (ICE)</button>
 </div>
 </section>
-<section class="tab-view" id="viewMorse">
+<section class="tab" id="tabTools">
 <div class="card">
-<div class="lbl-red">MANUEL MORS VERICI</div>
-<input type="text" class="inp" id="morseInput" placeholder="Gonderilecek kisa mesaj (orn: YARDIM)">
-<div class="morse-out" id="morsePreview">... --- ...</div>
-<div class="row2">
-<button class="btn-red" id="btnSendMorse">SINYALI YAY</button>
-<button class="btn-dark" id="btnStopMorse">DURDUR</button>
+<div class="lbl" id="lblToolsTitle">HAYATTA KALMA ARACLARI</div>
+<button type="button" class="actBtn amb full" id="btnWhistle" onclick="toggleWhistle()">ENKAZ DUDUGU (3200 HZ)</button>
+<button type="button" class="actBtn wht full" id="btnScreenLight" onclick="toggleScreenLight()">EKRAN FENERI (TAM BEYAZ)</button>
 </div>
+<div class="card">
+<div class="lbl" id="lblCheckTitle">DEPREM / ACIL CANTA KONTROLU</div>
+<div id="checkList"></div>
 </div>
 </section>
 </main>
 <nav class="nav">
-<button class="nav-btn active" data-tab="viewSignal">SINYAL</button>
-<button class="nav-btn" data-tab="viewCard">KIMLIK KARTI</button>
-<button class="nav-btn" data-tab="viewMorse">MORS</button>
+<button type="button" class="nbtn act" id="navSos" onclick="showTab('Sos')">SOS</button>
+<button type="button" class="nbtn" id="navComp" onclick="showTab('Comp')">PUSULA</button>
+<button type="button" class="nbtn" id="navMed" onclick="showTab('Med')">KIMLIK</button>
+<button type="button" class="nbtn" id="navTools" onclick="showTab('Tools')">ARACLAR</button>
 </nav>
 </div>
-<div class="flash-screen" id="flashOverlay">
-<div class="flash-msg" id="flashText">ACIL DURUM SINYALI</div>
-<button class="btn-close-flash" id="btnCloseFlash">KAPAT</button>
+<div id="torchOverlay" class="torchOverlay" onclick="toggleScreenLight()">
+<div class="torchHint" id="lblTorchExit">KAPATMAK ICIN EKRANA DOKUN</div>
 </div>
-<div class="toast" id="toastBox"></div>
 <script src="app.js"></script>
 </body>
 </html>
