@@ -1,1 +1,104 @@
-
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>MARSOS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="hdr">
+<div class="brand">
+<div class="logo">S</div>
+<div class="btxt">
+<div class="btitle">MARSOS</div>
+<div class="bsub" id="statusBar">SAAT 00:00 | PIL %100</div>
+</div>
+</div>
+<div class="badge-live" id="sosBadge">HAZIR</div>
+</header>
+<main class="cnt">
+<section class="tab-view active" id="viewSignal">
+<div class="card hero-card">
+<div class="lbl-red">OTOMATIK KURTARMA SINYALI</div>
+<div class="sos-code">... --- ...</div>
+<button class="btn-sos" id="btnAutoSos">SOS BASLAT</button>
+<div class="row3">
+<label class="chk-pill"><input type="checkbox" id="chkSound" checked><span>SES</span></label>
+<label class="chk-pill"><input type="checkbox" id="chkVib" checked><span>TITRESIM</span></label>
+<label class="chk-pill"><input type="checkbox" id="chkFlash" checked><span>ISIK</span></label>
+</div>
+</div>
+<div class="card">
+<div class="lbl-red">MANUEL DUDUK VE EKRAN CAKAR</div>
+<button class="btn-whistle" id="btnWhistle">BASILI TUT: KURTARMA DUDUGU</button>
+<div class="row2 mt10">
+<button class="btn-dark" id="btnWhiteFlash">BEYAZ FENER</button>
+<button class="btn-dark" id="btnRedFlash">KIRMIZI CAKAR</button>
+</div>
+</div>
+</section>
+<section class="tab-view" id="viewCard">
+<div class="card">
+<div class="lbl-red">ACIL DURUM KIMLIK KARTI (CEVRIMDISI)</div>
+<div class="fg">
+<label class="lbl-sub">AD SOYAD</label>
+<input type="text" class="inp" id="cName" placeholder="Adiniz Soyadiniz">
+</div>
+<div class="row2">
+<div class="fg">
+<label class="lbl-sub">KAN GRUBU</label>
+<select class="inp" id="cBlood">
+<option value="A Rh+">A Rh+</option>
+<option value="A Rh-">A Rh-</option>
+<option value="B Rh+">B Rh+</option>
+<option value="B Rh-">B Rh-</option>
+<option value="AB Rh+">AB Rh+</option>
+<option value="AB Rh-">AB Rh-</option>
+<option value="0 Rh+">0 Rh+</option>
+<option value="0 Rh-">0 Rh-</option>
+</select>
+</div>
+<div class="fg">
+<label class="lbl-sub">YAKIN TELEFON</label>
+<input type="tel" class="inp" id="cPhone" placeholder="05XX XXX XX XX">
+</div>
+</div>
+<div class="fg">
+<label class="lbl-sub">ALERJI / KRONIK HASTALIK / NOT</label>
+<textarea class="inp area" id="cNote" placeholder="Ilac alerjisi, kronik rahatsizlik veya adres notu..."></textarea>
+</div>
+<button class="btn-red btn-full" id="btnSaveCard">KARTI KAYDET</button>
+<div class="row2 mt10">
+<button class="btn-dark" id="btnCallIce">YAKINI ARA</button>
+<button class="btn-dark" id="btnCopyCard">BILGIYI KOPYALA</button>
+</div>
+</div>
+</section>
+<section class="tab-view" id="viewMorse">
+<div class="card">
+<div class="lbl-red">MANUEL MORS VERICI</div>
+<input type="text" class="inp" id="morseInput" placeholder="Gonderilecek kisa mesaj (orn: YARDIM)">
+<div class="morse-out" id="morsePreview">... --- ...</div>
+<div class="row2">
+<button class="btn-red" id="btnSendMorse">SINYALI YAY</button>
+<button class="btn-dark" id="btnStopMorse">DURDUR</button>
+</div>
+</div>
+</section>
+</main>
+<nav class="nav">
+<button class="nav-btn active" data-tab="viewSignal">SINYAL</button>
+<button class="nav-btn" data-tab="viewCard">KIMLIK KARTI</button>
+<button class="nav-btn" data-tab="viewMorse">MORS</button>
+</nav>
+</div>
+<div class="flash-screen" id="flashOverlay">
+<div class="flash-msg" id="flashText">ACIL DURUM SINYALI</div>
+<button class="btn-close-flash" id="btnCloseFlash">KAPAT</button>
+</div>
+<div class="toast" id="toastBox"></div>
+<script src="app.js"></script>
+</body>
+</html>
