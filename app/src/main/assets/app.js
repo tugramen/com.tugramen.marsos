@@ -1,5 +1,7 @@
 var LANG="tr";
-var CUR_HEAD=0;
+var TARGET_HEAD=0;
+var DISP_HEAD=0;
+var HAS_HEAD=false;
 var LOCK_HEAD=null;
 var LAT=null;
 var LON=null;
@@ -23,14 +25,15 @@ alt:"RAKIM: ",
 refGps:"KONUM YENILE",
 copyGps:"KOORDINAT KOPYALA",
 copied:"KOPYALANDI",
-compTitle:"CEVRIMDISI PUSULA",
-lockNone:"HEDEF YON: KILITLI DEGIL",
+lockNone:"HEDEF YON: KADRANA DOKUN KILITLE",
 lockBtn:"YONU KILITLE",
 unlockBtn:"KILIDI AC",
 calib:"SENSOR YENILE",
 left:"SOLA DON",
 right:"SAGA DON",
 onTarget:"HEDEFTESIN",
+dirs:["K","KD","D","GD","G","GB","B","KB"],
+card:{0:"K",90:"D",180:"G",270:"B"},
 medTitle:"TIBBI KIMLIK VE ICE",
 blood:"KAN GRUBU",
 allergy:"ILAC ALERJISI",
@@ -62,14 +65,15 @@ alt:"ALTITUDE: ",
 refGps:"REFRESH GPS",
 copyGps:"COPY COORDINATES",
 copied:"COPIED",
-compTitle:"OFFLINE COMPASS",
-lockNone:"TARGET BEARING: UNLOCKED",
+lockNone:"TARGET BEARING: TAP DIAL TO LOCK",
 lockBtn:"LOCK BEARING",
 unlockBtn:"UNLOCK BEARING",
 calib:"RESET SENSOR",
 left:"TURN LEFT",
 right:"TURN RIGHT",
 onTarget:"ON TARGET",
+dirs:["N","NE","E","SE","S","SW","W","NW"],
+card:{0:"N",90:"E",180:"S",270:"W"},
 medTitle:"MEDICAL ID & ICE",
 blood:"BLOOD TYPE",
 allergy:"DRUG ALLERGIES",
@@ -101,14 +105,15 @@ alt:"ALTITUD: ",
 refGps:"ACTUALIZAR GPS",
 copyGps:"COPIAR COORDENADAS",
 copied:"COPIADO",
-compTitle:"BRUJULA SIN CONEXION",
-lockNone:"RUMBO OBJETIVO: LIBRE",
+lockNone:"RUMBO OBJETIVO: TOCA ESFERA",
 lockBtn:"FIJAR RUMBO",
 unlockBtn:"LIBERAR RUMBO",
 calib:"REINICIAR SENSOR",
 left:"GIRA IZQUIERDA",
 right:"GIRA DERECHA",
 onTarget:"EN RUMBO",
+dirs:["N","NE","E","SE","S","SO","O","NO"],
+card:{0:"N",90:"E",180:"S",270:"O"},
 medTitle:"ID MEDICA Y CONTACTO ICE",
 blood:"TIPO DE SANGRE",
 allergy:"ALERGIAS A MEDICAMENTOS",
@@ -149,6 +154,25 @@ el("nav"+tabs[i]).className=tabs[i]===name?"nbtn act":"nbtn";
 }
 br("vib",25);
 }
+function buildDial(){
+var box=el("ipTicks");
+if(!box)return;
+var h="";
+var i;
+var c=I18N[LANG].card;
+for(i=0;i<360;i+=5){
+var maj=(i%30===0);
+var cls="ipTick"+(maj?" maj":"")+(i===0?" n":"");
+h+="<div class=\""+cls+"\" style=\"transform:rotate("+i+"deg)\"></div>";
+if(maj){
+h+="<div class=\"ipDegNum\" style=\"transform:rotate("+i+"deg)\">"+i+"</div>";
+if(c[i]){
+h+="<div class=\"ipCardLbl"+(i===0?" n":"")+"\" style=\"transform:rotate("+i+"deg)\">"+c[i]+"</div>";
+}
+}
+}
+box.innerHTML=h;
+}
 function setLang(l){
 LANG=l;
 localStorage.setItem("marsos_lang",l);
@@ -163,7 +187,6 @@ el("btnSmsGps").textContent=t.smsGps;
 el("lblGpsTitle").textContent=t.gpsTitle;
 el("btnRefreshGps").textContent=t.refGps;
 el("btnCopyGps").textContent=t.copyGps;
-el("lblCompTitle").textContent=t.compTitle;
 el("btnLockDir").textContent=LOCK_HEAD===null?t.lockBtn:t.unlockBtn;
 el("btnCalib").textContent=t.calib;
 el("lblMedTitle").textContent=t.medTitle;
@@ -182,6 +205,7 @@ el("navSos").textContent=t.navSos;
 el("navComp").textContent=t.navComp;
 el("navMed").textContent=t.navMed;
 el("navTools").textContent=t.navTools;
+buildDial();
 updateGpsUi();
 updateLockUi();
 renderCheck();
@@ -256,9 +280,14 @@ var t=I18N[LANG];
 if(LAT!==null&&LON!==null){
 el("gpsCoords").textContent=LAT.toFixed(5)+", "+LON.toFixed(5);
 el("gpsDot").className="dot ok";
+var ns=LAT>=0?"N":"S";
+var ew=LON>=0?"E":"W";
+el("compCoords").textContent=Math.abs(LAT).toFixed(5)+" "+ns+", "+Math.abs(LON).toFixed(5)+" "+ew;
 }
 el("gpsAcc").textContent=t.acc+(ACC!==null?Math.round(ACC)+" m":"-- m");
-el("gpsAlt").textContent=t.alt+(ALT!==null?Math.round(ALT)+" m":"-- m");
+var altStr=t.alt+(ALT!==null?Math.round(ALT)+" m":"-- m");
+el("gpsAlt").textContent=altStr;
+el("compAlt").textContent=altStr;
 }
 function refreshGps(){
 br("vib",30);
@@ -279,37 +308,56 @@ el("btnCopyGps").textContent=I18N[LANG].copied;
 setTimeout(function(){el("btnCopyGps").textContent=I18N[LANG].copyGps;},1500);
 }
 function getDirText(deg){
-var dirs=["N","NE","E","SE","S","SW","W","NW"];
+var dirs=I18N[LANG].dirs;
 return dirs[Math.round(deg/45)%8];
 }
 function updateLockUi(){
 var t=I18N[LANG];
+var arc=el("ipBearingArc");
 if(LOCK_HEAD===null){
 el("lockInfo").textContent=t.lockNone;
-el("targetMark").style.display="none";
+if(arc)arc.style.display="none";
 return;
 }
-el("targetMark").style.display="block";
-el("targetMark").style.transform="rotate("+LOCK_HEAD+"deg)";
-el("targetMark").style.transformOrigin="5px 98px";
-var diff=((LOCK_HEAD-CUR_HEAD+540)%360)-180;
+if(arc){
+arc.style.display="block";
+arc.style.transform="rotate("+LOCK_HEAD+"deg)";
+}
+var diff=((LOCK_HEAD-DISP_HEAD+540)%360)-180;
 var ad=Math.abs(Math.round(diff));
-var hint=ad<=5?t.onTarget:(diff>0?t.right+" "+ad+" DEG":t.left+" "+ad+" DEG");
-el("lockInfo").textContent="HEDEF: "+Math.round(LOCK_HEAD)+" DEG | "+hint;
+var hint=ad<=3?t.onTarget:(diff>0?t.right+" "+ad+"o":t.left+" "+ad+"o");
+el("lockInfo").textContent=Math.round(LOCK_HEAD)+"o | "+hint;
 }
 function onOrient(e){
 var h=null;
 if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
 else if(typeof e.alpha==="number")h=(360-e.alpha)%360;
-if(h===null||isNaN(h))return;
-CUR_HEAD=(h+360)%360;
-el("compDeg").textContent=Math.round(CUR_HEAD);
-el("compDir").textContent=getDirText(CUR_HEAD);
-el("compDial").style.transform="rotate("+(-CUR_HEAD)+"deg)";
+if(h!==null&&!isNaN(h)){
+TARGET_HEAD=(h+360)%360;
+if(!HAS_HEAD){DISP_HEAD=TARGET_HEAD;HAS_HEAD=true;}
+}
+var b=el("ipBubble");
+if(b&&typeof e.beta==="number"&&typeof e.gamma==="number"){
+var gx=Math.max(-16,Math.min(16,e.gamma*0.6));
+var gy=Math.max(-16,Math.min(16,e.beta*0.6));
+b.style.transform="translate("+gx+"px,"+gy+"px)";
+b.className=(Math.abs(e.beta)<2.5&&Math.abs(e.gamma)<2.5)?"ipBubble flat":"ipBubble";
+}
+}
+function animCompass(){
+var diff=((TARGET_HEAD-DISP_HEAD+540)%360)-180;
+if(Math.abs(diff)>0.15){
+DISP_HEAD=(DISP_HEAD+diff*0.12+360)%360;
+}
+var degInt=Math.round(DISP_HEAD)%360;
+el("compDeg").textContent=degInt;
+el("compDir").textContent=getDirText(degInt);
+el("compDial").style.transform="rotate("+(-DISP_HEAD)+"deg)";
 if(LOCK_HEAD!==null)updateLockUi();
+requestAnimationFrame(animCompass);
 }
 function toggleLockDir(){
-LOCK_HEAD=LOCK_HEAD===null?Math.round(CUR_HEAD):null;
+LOCK_HEAD=LOCK_HEAD===null?Math.round(DISP_HEAD)%360:null;
 el("btnLockDir").textContent=LOCK_HEAD===null?I18N[LANG].lockBtn:I18N[LANG].unlockBtn;
 el("btnLockDir").className=LOCK_HEAD===null?"smBtn":"smBtn act";
 br("vib",45);
@@ -317,10 +365,14 @@ updateLockUi();
 }
 function calibCompass(){
 br("vib",50);
+HAS_HEAD=false;
 window.removeEventListener("deviceorientationabsolute",onOrient,true);
 window.removeEventListener("deviceorientation",onOrient,true);
+if("ondeviceorientationabsolute" in window){
 window.addEventListener("deviceorientationabsolute",onOrient,true);
+}else{
 window.addEventListener("deviceorientation",onOrient,true);
+}
 }
 function saveMed(){
 var d={blood:el("inBlood").value,allergy:el("inAllergy").value,name:el("inName").value,iceName:el("inIceName").value,iceTel:el("inIceTel").value};
@@ -374,6 +426,7 @@ loadMed();
 var sl=localStorage.getItem("marsos_lang")||"tr";
 setLang(sl);
 calibCompass();
+requestAnimationFrame(animCompass);
 refreshGps();
 updateBat();
 setInterval(updateBat,15000);
