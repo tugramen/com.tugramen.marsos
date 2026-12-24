@@ -29,7 +29,7 @@
 <span class="sosSub" id="lblSirenState">SIREN KAPALI - BAS</span>
 </button>
 <div class="row2">
-<button type="button" class="actBtn red" id="btnCall911" onclick="callEmergency()">ACIL DURUM HIZMETLERI ARA</button>
+<button type="button" class="actBtn red" id="btnCall911" onclick="callEmergency()">ACIL HATTI ARA</button>
 <button type="button" class="actBtn amb" id="btnSmsGps" onclick="sendGpsSms()">GPS SMS GONDER</button>
 </div>
 </div>
@@ -48,21 +48,27 @@
 </section>
 <section class="tab" id="tabComp">
 <div class="card compCard">
-<div class="lbl" id="lblCompTitle">CEVRIMDISI PUSULA</div>
-<div class="degBox">
-<span id="compDeg">0</span><span> DEG </span><span id="compDir">N</span>
+<div class="ipWrap" onclick="toggleLockDir()">
+<div class="ipTopLine"></div>
+<div class="ipDial" id="compDial">
+<div class="ipTicks" id="ipTicks"></div>
+<div class="ipNorthTri"></div>
+<div class="ipBearingArc" id="ipBearingArc"></div>
 </div>
-<div class="dialWrap">
-<div class="needleFix"></div>
-<div class="dial" id="compDial">
-<span class="mk n">N</span>
-<span class="mk e">E</span>
-<span class="mk s">S</span>
-<span class="mk w">W</span>
-<div class="targetMark" id="targetMark"></div>
+<div class="ipCrossH"></div>
+<div class="ipCrossV"></div>
+<div class="ipLevelRing"></div>
+<div class="ipBubble" id="ipBubble"></div>
 </div>
+<div class="ipReadout">
+<span class="ipDeg" id="compDeg">0</span><span class="ipDegSym">o</span>
+<span class="ipDir" id="compDir">N</span>
 </div>
-<div class="lockInfo" id="lockInfo">HEDEF YON: KILITLI DEGIL</div>
+<div class="lockInfo" id="lockInfo">HEDEF YON: KADRANA DOKUN KILITLE</div>
+<div class="ipMeta">
+<div id="compCoords">0.00000 N, 0.00000 E</div>
+<div id="compAlt">RAKIM: -- m</div>
+</div>
 <div class="row2">
 <button type="button" class="smBtn" id="btnLockDir" onclick="toggleLockDir()">YONU KILITLE</button>
 <button type="button" class="smBtn" id="btnCalib" onclick="calibCompass()">SENSOR YENILE</button>
